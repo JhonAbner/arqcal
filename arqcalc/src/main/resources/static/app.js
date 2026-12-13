@@ -1,5 +1,6 @@
 const API = '/api';
 let projetoSelecionadoId = null;
+
 function parseNum(valor) {
     if (valor === null || valor === undefined) return null;
     const limpo = String(valor).trim().replace(',', '.');
@@ -169,19 +170,19 @@ async function renderizarDetalheProjeto() {
           <div class="row">
             <div>
               <label for="terr-largura">Largura (m) *</label>
-              <input id="terr-largura" type="number" step="0.01" required value="${terreno?.largura ?? ''}" />
+              <input id="terr-largura" type="text" inputmode="decimal" required value="${terreno?.largura ?? ''}" />
             </div>
             <div>
               <label for="terr-comprimento">Comprimento (m) *</label>
-              <input id="terr-comprimento" type="number" step="0.01" required value="${terreno?.comprimento ?? ''}" />
+              <input id="terr-comprimento" type="text" inputmode="decimal" required value="${terreno?.comprimento ?? ''}" />
             </div>
             <div>
               <label for="terr-area">Área Total (m²)</label>
-              <input id="terr-area" type="number" step="0.01" value="${terreno?.areaTotal ?? ''}" />
+              <input id="terr-area" type="text" inputmode="decimal" value="${terreno?.areaTotal ?? ''}" />
             </div>
             <div>
               <label for="terr-perm">Área Permeável (m²) *</label>
-              <input id="terr-perm" type="number" step="0.01" required value="${terreno?.areaPermeavel ?? ''}" />
+              <input id="terr-perm" type="text" inputmode="decimal" required value="${terreno?.areaPermeavel ?? ''}" />
             </div>
           </div>
           <div class="btn-group">
@@ -201,7 +202,11 @@ async function renderizarDetalheProjeto() {
             </div>
             <div>
               <label for="edif-projecao">Área de Projeção (m²) *</label>
-              <input id="edif-projecao" type="number" step="0.01" required placeholder="Ex.: 120.00" />
+              <input id="edif-projecao" type="text" inputmode="decimal" required placeholder="Ex.: 120,00" />
+            </div>
+            <div>
+              <label for="edif-pavimentos">Qtd. de Pavimentos *</label>
+              <input id="edif-pavimentos" type="number" min="0" step="1" required placeholder="Ex.: 2" />
             </div>
           </div>
           <div class="btn-group">
@@ -216,7 +221,10 @@ async function renderizarDetalheProjeto() {
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                 <div>
                   <strong>${ed.nome ?? 'Edificação #' + ed.id}</strong>
-                  <small style="color: var(--muted); display:block;">Projeção: ${fmtNum(ed.areaProjecao)} m²</small>
+                  <small style="color: var(--muted); display:block;">
+                    Projeção: ${fmtNum(ed.areaProjecao)} m²
+                    ${ed.quantidadePavimentos !== undefined && ed.quantidadePavimentos !== null ? ` • Pavimentos previstos: ${ed.quantidadePavimentos}` : ''}
+                  </small>
                 </div>
                 <button class="btn-danger" onclick="excluirEdificacao(${ed.id})">Excluir Edificação</button>
               </div>
@@ -229,7 +237,7 @@ async function renderizarDetalheProjeto() {
                   </div>
                   <div>
                     <label>Área Construída (m²) *</label>
-                    <input id="pav-area-${ed.id}" type="number" step="0.01" required placeholder="Ex.: 110.00" />
+                    <input id="pav-area-${ed.id}" type="text" inputmode="decimal" required placeholder="Ex.: 110,00" />
                   </div>
                   <div style="display:flex; align-items:flex-end;">
                     <button type="submit" class="btn-secondary" style="width:100%;">+ Pavimento</button>
@@ -270,12 +278,11 @@ async function renderizarDetalheProjeto() {
 async function salvarTerreno(event) {
     event.preventDefault();
     try {
-        const areaVal = document.getElementById('terr-area').value;
         const body = {
-            largura: Number(document.getElementById('terr-largura').value),
-            comprimento: Number(document.getElementById('terr-comprimento').value),
-            areaTotal: areaVal === '' ? null : Number(areaVal),
-            areaPermeavel: Number(document.getElementById('terr-perm').value)
+            largura: parseNum(document.getElementById('terr-largura').value),
+            comprimento: parseNum(document.getElementById('terr-comprimento').value),
+            areaTotal: parseNum(document.getElementById('terr-area').value),
+            areaPermeavel: parseNum(document.getElementById('terr-perm').value)
         };
         await apiFetch(`/projetos/${projetoSelecionadoId}/terreno`, {
             method: 'POST',
@@ -303,7 +310,8 @@ async function criarEdificacao(event) {
     try {
         const body = {
             nome: document.getElementById('edif-nome').value.trim(),
-            areaProjecao: Number(document.getElementById('edif-projecao').value)
+            areaProjecao: parseNum(document.getElementById('edif-projecao').value),
+            quantidadePavimentos: parseInt(document.getElementById('edif-pavimentos').value, 10)
         };
         await apiFetch(`/projetos/${projetoSelecionadoId}/edificacoes`, {
             method: 'POST',
@@ -334,7 +342,7 @@ async function criarPavimento(event, edificacaoId) {
         const areaInput = document.getElementById(`pav-area-${edificacaoId}`);
         const body = {
             descricao: descInput.value.trim(),
-            areaConstruida: Number(areaInput.value)
+            areaConstruida: parseNum(areaInput.value)
         };
         await apiFetch(`/edificacoes/${edificacaoId}/pavimentos`, {
             method: 'POST',
