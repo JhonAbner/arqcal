@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ArqCalc — Índices Urbanísticos</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>ArqCalc</h1>
+                <p>Gestão de projetos arquitetónicos e cálculo de índices urbanísticos (TO, TP e CA)</p>
+            </div>
+            <button class="btn-secondary" onclick="carregarProjetos()">Atualizar lista</button>
+        </header>
+
+        <div id="banner" class="banner"></div>
+
+        <div class="grid">
+            <div>
+                <div class="card">
+                    <h2>Novo Projeto</h2>
+                    <form id="form-projeto" onsubmit="criarProjeto(event)">
+                        <label for="proj-nome">Nome do projeto *</label>
+                        <input id="proj-nome" type="text" required placeholder="Ex.: Residencial Sol" />
+
+                        <label for="proj-cliente">Cliente *</label>
+                        <input id="proj-cliente" type="text" required placeholder="Ex.: Maria Silva" />
+
+                        <label for="proj-status">Estado</label>
+                        <select id="proj-status">
+                            <option value="EM_ANALISE">EM_ANALISE</option>
+                            <option value="APROVADO">APROVADO</option>
+                            <option value="REVISAO">REVISAO</option>
+                        </select>
+
+                        <div class="btn-group">
+                            <button type="submit" class="btn-primary">Criar Projeto</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>Projetos</h2>
+                    <input id="filtro-busca" type="text" placeholder="Filtrar por nome ou cliente..."
+                        oninput="carregarProjetos()" style="margin-bottom: 10px;" />
+                    <div id="lista-projetos"></div>
+                </div>
+            </div>
+
+            <div id="detalhe-area">
+                <div class="card">
+                    <p class="empty">Seleciona um projeto à esquerda ou cria um novo para gerir terreno, edificações,
+                        pavimentos e índices urbanísticos.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
