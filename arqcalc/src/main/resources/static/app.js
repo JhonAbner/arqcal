@@ -89,6 +89,27 @@ async function criarProjeto(event) {
     }
 }
 
+// [ADICIONADO AQUI] Função para editar nome, cliente e status do projeto selecionado
+async function atualizarProjeto(event, id) {
+    event.preventDefault();
+    try {
+        const body = {
+            nome: document.getElementById('edit-proj-nome').value.trim(),
+            cliente: document.getElementById('edit-proj-cliente').value.trim(),
+            status: document.getElementById('edit-proj-status').value
+        };
+        await apiFetch(`/projetos/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(body)
+        });
+        mostrarMensagem('Projeto atualizado com sucesso.');
+        await carregarProjetos();
+        await renderizarDetalheProjeto();
+    } catch (e) {
+        mostrarMensagem(e.message, true);
+    }
+}
+
 async function excluirProjeto(id) {
     if (!confirm('Desejas mesmo excluir este projeto?')) return;
     try {
@@ -148,6 +169,32 @@ async function renderizarDetalheProjeto() {
         <p style="color: var(--muted); font-size: 0.9rem;">
           Cliente: <strong>${projeto.cliente ?? '-'}</strong> • Estado: <strong>${projeto.status ?? '-'}</strong>
         </p>
+
+        <!-- [ADICIONADO AQUI] Formulário para editar os dados do projeto -->
+        <form onsubmit="atualizarProjeto(event, ${projeto.id})" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);">
+          <h3 style="font-size: 0.95rem; margin-bottom: 10px;">Editar Dados do Projeto</h3>
+          <div class="row">
+            <div>
+              <label for="edit-proj-nome">Nome do projeto *</label>
+              <input id="edit-proj-nome" type="text" required value="${projeto.nome ?? ''}" />
+            </div>
+            <div>
+              <label for="edit-proj-cliente">Cliente *</label>
+              <input id="edit-proj-cliente" type="text" required value="${projeto.cliente ?? ''}" />
+            </div>
+            <div>
+              <label for="edit-proj-status">Estado</label>
+              <select id="edit-proj-status">
+                <option value="EM_ANALISE" ${projeto.status === 'EM_ANALISE' ? 'selected' : ''}>EM_ANALISE</option>
+                <option value="APROVADO" ${projeto.status === 'APROVADO' ? 'selected' : ''}>APROVADO</option>
+                <option value="REVISAO" ${projeto.status === 'REVISAO' ? 'selected' : ''}>REVISAO</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button type="submit" class="btn-primary">Salvar Alterações</button>
+          </div>
+        </form>
 
         <h3 style="margin-top: 16px; font-size: 1rem;">Índices Urbanísticos</h3>
         ${calculos ? `
