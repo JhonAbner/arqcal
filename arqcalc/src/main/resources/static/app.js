@@ -1,5 +1,12 @@
 const API = '/api';
 let projetoSelecionadoId = null;
+function parseNum(valor) {
+    if (valor === null || valor === undefined) return null;
+    const limpo = String(valor).trim().replace(',', '.');
+    if (limpo === '') return null;
+    const n = Number(limpo);
+    return Number.isNaN(n) ? NaN : n;
+}
 
 function mostrarMensagem(texto, erro = false) {
     const el = document.getElementById('banner');
