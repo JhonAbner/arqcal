@@ -341,7 +341,7 @@ async function criarPavimento(event, edificacaoId) {
         const descInput = document.getElementById(`pav-desc-${edificacaoId}`);
         const areaInput = document.getElementById(`pav-area-${edificacaoId}`);
         const body = {
-            descricao: descInput.value.trim(),
+            nome: descInput.value.trim(),
             areaConstruida: parseNum(areaInput.value)
         };
         await apiFetch(`/edificacoes/${edificacaoId}/pavimentos`, {
